@@ -2,17 +2,28 @@
 
 # Module that can be included (mixin) to take and output TSV data
 module TsvBuddy
-  # Converts a String with TSV data into internal data structure @data
-  # arguments: tsv - a String in TSV format
-  # returns: nothing
-  def take_tsv(tsv)
+  private
 
+  TAB = "\t"
+  NEWLINE = "\n"
+  def parse_str(string)
+    lines = string.split(NEWLINE)
+    [lines[0], lines[1...lines.length]]
   end
 
-  # Converts @data into tsv string
-  # arguments: none
-  # returns: String in TSV format
-  def to_tsv
+  public
 
+  def take_tsv(tsv)
+    header_str, data_str = parse_str(tsv)
+    header = header_str.split(TAB)
+    @data = data_str.map do |line|
+      header.zip(line.split(TAB)).to_h
+    end
+  end
+
+  def to_tsv
+    header = @data[0].each_key.to_a.join(TAB)
+    data = @data.map { |line| line.each_value.to_a.join(TAB) }
+    "#{header}#{NEWLINE}#{data.join(NEWLINE)}#{NEWLINE}"
   end
 end
